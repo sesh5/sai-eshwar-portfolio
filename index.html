@@ -16,13 +16,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="scrollcraft.css">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="dive.css">
 </head>
 <body>
 
 <a class="skip" href="#record">Skip the story: go to experience, projects and credentials</a>
 
 <header class="bar" id="bar">
-  <a class="bar__mark" href="#top" data-goto="hero">Sai Eshwar</a>
+  <a class="bar__mark" href="#top" data-goto="intro">Sai Eshwar</a>
   <nav class="bar__links" aria-label="Sections">
     <a href="#story" data-goto="about">About</a>
     <a href="#story" data-goto="work">Projects</a>
@@ -48,10 +49,35 @@
       <!-- one illustrated, scroll-driven scene per beat, built by scenes.js -->
       <div class="scenes" id="scenes" aria-hidden="true"></div>
 
+      <!-- INTRO: the desk. A laptop on a saffron desk with the name set huge
+           behind it. Scrolling pushes the camera through the name and into the
+           laptop's screen, and the screen is the real hero below, not a
+           picture of it. dive.js drives every frame. -->
+      <div class="part intro" data-part="intro" data-kind="intro" data-len="1.8" data-label="Intro">
+        <div class="intro__desk" aria-hidden="true"></div>
+        <div class="intro__dim" aria-hidden="true"></div>
+        <div class="intro__title">
+          <p class="intro__kick"><span>Portfolio &middot; 2026</span><span>Product &middot; Data &middot; AI</span></p>
+          <p class="intro__name" aria-label="Sai Eshwar"><span class="intro__w intro__w--l" aria-hidden="true"><span class="intro__wi">Sai</span></span><span class="intro__w intro__w--r" aria-hidden="true"><span class="intro__wi">Eshwar</span></span></p>
+        </div>
+        <p class="intro__hint"><span class="intro__mouse" aria-hidden="true"></span>Scroll to step inside</p>
+        <p class="intro__geo">NUS, Singapore &middot; 1.2966&deg; N, 103.7764&deg; E</p>
+      </div>
+
+      <!-- THE RIG: a laptop (a phone on narrow screens) whose screen is a
+           full-size copy of the viewport, scaled down into the lid. At the end
+           of the dive every transform resolves to none, so the hero is simply
+           where it always was. -->
+      <div class="rig" id="rig">
+        <div class="lap" id="lap">
+          <div class="lap__deck" aria-hidden="true"><div class="lap__keys"></div><div class="lap__pad"></div></div>
+          <div class="lap__lid" aria-hidden="true"></div>
+          <div class="lap__screen" id="screen">
+
       <!-- HERO: the recruiter's screen, complete on the first frame. The word
            "friction" arrives mis-set and snaps into line once: the headline
            does what it says. -->
-      <div class="part hero" data-part="hero" data-kind="hero" data-len="0.75" data-label="Start">
+      <div class="part hero" data-part="hero" data-kind="hero" data-len="0.95" data-label="Start">
         <div class="hero__grid" data-cue="hero">
           <div class="hero__main">
             <p class="hero__who">Sai Eshwar, MSc at the National University of Singapore</p>
@@ -79,15 +105,49 @@
         </div>
       </div>
 
-      <!-- MEET: the photo comes alive. Scroll and he smiles, scroll on and he
-           winks, then the narrator moves things along. face.js scrubs the
-           expression; story.js writes the two cue windows. -->
-      <div class="part meet" data-part="meet" data-label="Meet Sai" data-kind="meet" data-len="2.2">
-        <div class="meet__fig" id="meet">
-          <img class="meet__still" src="sai.webp" alt="Sai Eshwar" width="680" height="868" decoding="async">
+            <span class="lap__glare" aria-hidden="true"></span>
+          </div>
+          <span class="lap__notch" aria-hidden="true"></span>
         </div>
-        <p class="meet__hi" data-cue="hi">Meet Sai.</p>
-        <h2 class="meet__line" data-cue="line">Nice smile. Now show me the work.</h2>
+      </div>
+
+      <!-- WHO: the narrator isn't sold yet. "Sai?" rises, fills with saffron
+           from the bottom, then splits down the middle like a curtain, and the
+           answer grows out of the gap. -->
+      <div class="part who" data-part="who" data-kind="who" data-len="1.3" data-label="Who is Sai?">
+        <p class="who__ask" id="whoAsk">Big claim. So who exactly is</p>
+        <p class="who__word" id="whoWord"><span class="sr">Sai?</span><span class="who__c" aria-hidden="true"><span class="who__o">S</span><span class="who__f">S</span></span><span class="who__c" aria-hidden="true"><span class="who__o">a</span><span class="who__f">a</span></span><span class="who__c" aria-hidden="true"><span class="who__o">i</span><span class="who__f">i</span></span><span class="who__c" aria-hidden="true"><span class="who__o">?</span><span class="who__f">?</span></span></p>
+      </div>
+
+      <!-- TRIO: the answer, in three words that roll like an odometer:
+           engineer by degree, analyst by trade, builder by choice. Each word
+           brings its proof, and a timeline underneath lights one stop at a
+           time. dive.js drives it. -->
+      <div class="part trio" data-part="trio" data-label="Who is Sai" data-kind="trio" data-len="2.4">
+        <h2 class="sr">Who is Sai: an engineer by degree, an analyst by trade, a builder by choice.</h2>
+        <div class="trio__stack" id="trioStack">
+        <div class="trio__slot" aria-hidden="true">
+          <p class="trio__w"><i>An</i> engineer</p>
+          <p class="trio__w"><i>An</i> analyst</p>
+          <p class="trio__w"><i>A</i> builder</p>
+        </div>
+        <div class="trio__by" aria-hidden="true">
+          <p>by degree.</p>
+          <p>by trade.</p>
+          <p>by choice.</p>
+        </div>
+        <div class="trio__cap">
+          <p>B.E. in Electronics and Communication at SSN College of Engineering, Chennai, 2020 to 2024. Two peer-reviewed papers on keeping connected cars safe from attacks.</p>
+          <p>Senior Solution and Data Analyst at Everstage, 2024 to 2026. <b>$500K+ ARR</b> accounts, with <b>1,000+ people</b> paid from each commission plan.</p>
+          <p>MSc at the National University of Singapore since August 2026, moving into product. Building AI tools on the side, like NourishAI and Content Arena.</p>
+        </div>
+        </div>
+        <ol class="trio__line" aria-hidden="true">
+          <li><b>2020</b> SSN, Chennai</li>
+          <li><b>2024</b> Everstage, Chennai</li>
+          <li><b>2026</b> NUS, Singapore</li>
+        </ol>
+        <p class="trio__end" id="trioEnd">Engineer, analyst, builder. Fine. Now show me the work.</p>
       </div>
 
       <!-- ABOUT, part one: the recruiter's first question -->
@@ -525,7 +585,7 @@
 
 <script src="scrollcraft.js"></script>
 <script src="scenes.js"></script>
-<script src="face.js"></script>
+<script src="dive.js"></script>
 <script src="story.js"></script>
 <script src="cli.js"></script>
 </body>

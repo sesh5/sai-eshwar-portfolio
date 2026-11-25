@@ -34,8 +34,10 @@
   // so the warm ink always reads; the peak inverts to saffron.
   var INK = '#f3efe6', INDIGO = '#0f1430', SAFFRON = '#ffb547';
   var PAL = {
+    intro: { g: SAFFRON,   a: INDIGO, ink: INDIGO, ai: SAFFRON },
     hero:  { g: INDIGO,    a: SAFFRON },
-    meet:  { g: '#120f2e', a: SAFFRON },
+    who:   { g: '#0a0c22', a: SAFFRON },
+    trio:  { g: '#120f2e', a: SAFFRON },
     about: { g: '#10193a', a: SAFFRON },
     lens:  { g: '#17143a', a: '#c9b0ff' },
     w1:    { g: '#2a0f22', a: '#a6ec6a' },
@@ -93,8 +95,8 @@
       var s = SEGS[i], n = s.next;
       if (!n) return PAL[s.id] || PAL.hero;
       // the peak's inversion happens in the empty stretch before its copy arrives
-      var a = n.kind === 'peak' ? n.s + 0.02 * n.len : s.e - 0.08;
-      var b = n.kind === 'peak' ? n.s + 0.26 * n.len : s.e + 0.12;
+      var a = n.kind === 'peak' ? n.s + 0.02 * n.len : s.kind === 'intro' ? s.s + 0.875 * s.len : s.e - 0.08;
+      var b = n.kind === 'peak' ? n.s + 0.26 * n.len : s.kind === 'intro' ? s.s + 0.895 * s.len : s.e + 0.12;
       if (u < a) return PAL[s.id] || PAL.hero;
       if (u < b) return blend(PAL[s.id] || PAL.hero, PAL[n.id] || PAL.hero, smooth((u - a) / (b - a)));
     }
@@ -123,12 +125,8 @@
     var tail = s.next && s.next.kind === 'duo' ? 0.08 : 0.05;
     if (s.kind === 'hero') {
       // Greet: fully present on the first frame, never an empty stage.
-      cue(s.el.querySelector('[data-cue="hero"]'), cwin(0, 0, 0.55 * L, 0.97 * L));
-    } else if (s.kind === 'meet') {
-      // The face does the talking (face.js); the narrator says hello while
-      // he smiles, then moves things along once the wink is done.
-      cue(s.el.querySelector('[data-cue="hi"]'), cwin(s.s + 0.04 * L, s.s + 0.12 * L, s.s + 0.56 * L, s.s + 0.64 * L));
-      cue(s.el.querySelector('[data-cue="line"]'), cwin(s.s + 0.72 * L, s.s + 0.8 * L, s.s + 0.88 * L, s.s + 0.97 * L));
+      // It is on the laptop's screen from the first frame of the intro.
+      cue(s.el.querySelector('[data-cue="hero"]'), cwin(0, 0, s.s + 0.55 * L, s.s + 0.97 * L));
     } else if (s.kind === 'qa') {
       cue(fr, cwin(s.s + 0.03 * L, s.s + 0.15 * L, s.s + 0.42 * L, s.s + 0.51 * L));
       cue(sh, cwin(s.s + 0.64 * L, s.s + 0.75 * L, s.e, s.e + tail));
@@ -140,6 +138,10 @@
       cue(s.el.querySelector('[data-cue="peak"]'), cwin(s.s + 0.3 * L, s.s + 0.44 * L, T, T));
     }
   });
+
+  // The beats dive.js reads, and the moment the camera is inside the screen.
+  var DIVE_SEGS = { intro: seg('intro'), hero: seg('hero'), who: seg('who'), trio: seg('trio') };
+  var SHIP_AT = DIVE_SEGS.intro.s + 0.86 * DIVE_SEGS.intro.len;
 
   var engine = ScrollCraft.mount(document.body);
 
@@ -183,6 +185,7 @@
     phone = phoneMQ.matches;
     W = stage.clientWidth; H = stage.clientHeight;
     buildScenes();
+    if (window.DIVE) window.DIVE.layout(W, H);
     var g = Math.max(20, Math.min(W * 0.05, 88)), barH = phone ? 54 : 58;
 
     SEGS.forEach(function (s) {
@@ -271,21 +274,21 @@
       if (s === cur) sig = s.id + ':' + qc.toFixed(2);
     });
 
-    // The portrait: its own beat, its own clock for the blinks.
-    var meet = seg('meet');
-    if (meet && window.FACE) {
-      var fs = window.FACE.update((Us - meet.s) / meet.len, (performance.now() - t0) / 1000, phone, W, H);
-      if (cur === meet) sig = 'meet:' + fs;
-    }
-
     // The hero's layers drift apart at different rates as the page starts to
     // move: depth from differential motion, and never a dead first scroll.
     if (!reduce) {
-      var hq = clamp(Us / seg('hero').len, 0, 1.2);
+      var hq = clamp((Us - seg('hero').s) / seg('hero').len, 0, 1.2);
       var damp = phone ? 0.35 : 1;
       heroLayers.forEach(function (h) { h.el.style.transform = 'translate3d(0,' + (-hq * h.r * damp).toFixed(2) + 'px,0)'; });
       if (cur.kind === 'hero') sig = 'hero:' + hq.toFixed(2);
     }
+
+    // The desk, the laptop, and who is Sai (dive.js).
+    if (window.DIVE) {
+      var ds = window.DIVE.update(Us, DIVE_SEGS, (performance.now() - t0) / 1000);
+      if (cur.kind === 'intro' || cur.kind === 'who' || cur.kind === 'trio') sig = ds;
+    }
+    if (!shipped && Us > SHIP_AT) ship();
 
     // The chapter's colours, the glow behind its illustration, and the dock.
     theme();
@@ -326,7 +329,8 @@
   var dock = document.getElementById('dock');
   var dockN = dock.querySelector('.dock__n'), dockT = dock.querySelector('.dock__t');
   var dockPrev = dock.querySelector('[data-step="-1"]'), dockNext = dock.querySelector('[data-step="1"]');
-  var CH = SEGS.filter(function (s) { return s.kind !== 'hero'; });
+  var START = { intro: 1, hero: 1, who: 1 };
+  var CH = SEGS.filter(function (s) { return !START[s.kind]; });
   var PROJ = SEGS.filter(function (s) { return /^w\d+$/.test(s.id); });
   var ticksEl = dock.querySelector('.dock__ticks');
   CH.forEach(function (s) {
@@ -345,7 +349,7 @@
   });
   // Where a jump lands in each chapter: the moment its question is fully lit.
   function landing(s) {
-    var q = { meet: 0.3, lens: 0.6, peak: 0.95 }[s.id];
+    var q = { trio: 0.2, lens: 0.6, peak: 0.95 }[s.id];
     return s.s + (q == null ? 0.2 : q) * s.len;
   }
   function yForU(u) {
@@ -359,19 +363,19 @@
   }
   function chapterIndex(u) {
     var c = segAt(u);
-    return c.kind === 'hero' ? -1 : CH.indexOf(c);
+    return START[c.kind] ? -1 : CH.indexOf(c);
   }
   dock.querySelectorAll('[data-step]').forEach(function (b) {
     b.addEventListener('click', function () {
       var i = chapterIndex(Us) + Number(b.getAttribute('data-step'));
-      if (i < 0) { scrollTo({ top: yForU(0), behavior: 'instant' }); snapNext = true; kick(); return; }
+      if (i < 0) { scrollTo({ top: yForU(seg('hero').s), behavior: 'instant' }); snapNext = true; kick(); return; }
       if (i < CH.length) jumpTo(CH[i]);
     });
   });
   var dockOn = false, dockKey = '';
   function dockVis() {
     var r = act.getBoundingClientRect();
-    var on = U > SEGS[0].len * 0.7 && r.bottom > innerHeight * 0.6;
+    var on = U > seg('trio').s + 0.3 * seg('trio').len && r.bottom > innerHeight * 0.6;
     if (on !== dockOn) { dockOn = on; dock.classList.toggle('is-on', on); }
   }
   function dockUpdate(cur, u) {
@@ -387,8 +391,8 @@
     dockKey = key;
     var pi = PROJ.indexOf(cur);
     dockN.textContent = pi >= 0 ? 'Project ' + (pi + 1) + ' of ' + PROJ.length : '';
-    dockT.textContent = cur.kind === 'hero' ? 'Start' : cur.el.getAttribute('data-label');
-    dockPrev.disabled = cur.kind === 'hero';
+    dockT.textContent = START[cur.kind] ? 'Start' : cur.el.getAttribute('data-label');
+    dockPrev.disabled = cur.kind === 'hero' || cur.kind === 'intro';
     dockNext.disabled = i === CH.length - 1;
   }
   // Arrow keys step through chapters while the story is on screen.
@@ -407,6 +411,8 @@
 
   // ---- the hero's one moment: "friction" arrives mis-set and snaps into line
   var heroPart = stage.querySelector('.hero');
+  var shipped = false;
+  function ship() { if (shipped) return; shipped = true; heroPart.classList.add('is-shipped'); }
   (function () {
     var fx = stage.querySelector('.fx');
     if (!fx) return;
@@ -427,12 +433,10 @@
     });
     stage.querySelectorAll('.offer__cal li').forEach(function (li, i) { li.style.setProperty('--i', i); });
     root.classList.add('js-hero');
-    var shipped = false;
-    function ship() { if (shipped) return; shipped = true; heroPart.classList.add('is-shipped'); }
-    if (reduce) { ship(); return; }
-    var go = function () { setTimeout(ship, 650); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
-    addEventListener('scroll', ship, { once: true, passive: true });
+    // It ships when the camera lands inside the screen (render checks
+    // SHIP_AT), so the snap is the payoff of the dive, not something that
+    // happened unseen on a thumbnail.
+    if (reduce) ship();
   })();
 
   // ---- the record: each project row wears its chapter colour and can replay it
@@ -487,7 +491,7 @@
     return top + (u / T) * (act.offsetHeight - innerHeight);
   }
   function at(id, q) { var s = seg(id); return s.s + q * s.len; }
-  var GOTO = { hero: 0, about: at('about', 0.2), work: at('w1', 0.2), pubs: at('pubs', 0.2), peak: at('peak', 0.95) };
+  var GOTO = { intro: 0, hero: seg('hero').s, about: at('about', 0.2), work: at('w1', 0.2), pubs: at('pubs', 0.2), peak: at('peak', 0.95) };
   document.querySelectorAll('[data-goto]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var u = GOTO[a.getAttribute('data-goto')];
@@ -500,7 +504,7 @@
   // Keyboard focus inside the pinned stage. The engine centres a focused
   // control, which on a sticky stage scrolls back out of the act and parks
   // every cue at 0. Park the act where that control's own copy is lit.
-  var PARK = { hero: 0, lens: at('lens', 0.6), pubs: at('pubs', 0.9), peak: GOTO.peak };
+  var PARK = { hero: seg('hero').s, lens: at('lens', 0.6), pubs: at('pubs', 0.9), peak: GOTO.peak };
   addEventListener('focusin', function (e) {
     var part = e.target && e.target.closest && e.target.closest('#story [data-part]');
     if (!part) return;

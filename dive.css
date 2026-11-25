@@ -1,0 +1,277 @@
+/* ============================================================================
+   dive.css: the desk, the laptop, and "who is Sai?".
+
+   The first screen is a saffron desk with the name set huge behind a graphite
+   laptop. Scrolling straightens the laptop, pushes the name apart, and flies
+   the camera into the screen until the screen is the viewport. The room dims
+   to indigo on the way in. All motion is written by dive.js; this file only
+   holds the materials and the resting layout.
+
+   Units: the screen is a full-size copy of the viewport (--lw by --lh), so
+   every laptop dimension is a fraction of --lw and scales with it.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- desk -- */
+.intro { z-index: 2; }
+.intro__desk {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 60% at 50% 32%, color-mix(in oklab, #fff 26%, transparent), transparent 72%),
+    radial-gradient(130% 95% at 50% 48%, transparent 52%, color-mix(in oklab, #3a1c00 34%, transparent) 100%),
+    var(--g);
+}
+/* felt: a fine noise over the desk so the saffron reads as a surface, not a fill */
+.intro__desk::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .18  0 0 0 0 0  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* the lights go down from the edges in, as the camera closes on the screen */
+.intro__dim {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, rgb(7 9 24 / 0.55) 20%, #070918 75%);
+}
+
+.intro__title { position: absolute; left: var(--sc-gutter); right: var(--sc-gutter); top: calc(var(--bar-h) + 2.6vh); }
+.intro__kick {
+  display: flex; justify-content: space-between; margin: 0 0 1.4vh;
+  font: 500 12.5px/1 var(--sc-font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 78%, transparent);
+}
+.intro__name {
+  margin: 0; display: flex; justify-content: space-between;
+  font: 760 clamp(3.4rem, 17vw, 21rem)/0.8 var(--sc-font-display);
+  font-variation-settings: "wdth" 74; letter-spacing: -0.055em; text-transform: uppercase;
+  color: var(--ink);
+}
+.intro__w { display: block; overflow: clip; padding: 0.02em 0.04em 0.06em; margin: 0 -0.04em; will-change: transform, opacity, filter; }
+.intro__wi { display: block; }
+.intro__hint, .intro__geo {
+  position: absolute; bottom: 4.2vh; margin: 0; display: flex; align-items: center; gap: 12px;
+  font: 500 12.5px/1 var(--sc-font-mono); letter-spacing: 0.04em; color: var(--ink);
+}
+.intro__hint { left: var(--sc-gutter); }
+.intro__geo { right: var(--sc-gutter); color: color-mix(in oklab, var(--ink) 70%, transparent); }
+.intro__mouse { width: 20px; height: 31px; border: 1.5px solid currentColor; border-radius: 11px; position: relative; flex: none; }
+.intro__mouse::after {
+  content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px;
+  border-radius: 2px; background: currentColor; animation: introWheel 1.8s var(--sc-ease-out) infinite;
+}
+@keyframes introWheel { 0% { transform: translateY(0); opacity: 1; } 70%, 100% { transform: translateY(9px); opacity: 0; } }
+
+/* first paint: the name rises out of the desk, the laptop slides up after it */
+.dive-enter .intro__wi { animation: introUp 1.15s cubic-bezier(0.2, 0.9, 0.2, 1) both 0.1s; }
+.dive-enter .intro__w--r .intro__wi { animation-delay: 0.2s; }
+.dive-enter .intro__kick, .dive-enter .intro__hint, .dive-enter .intro__geo { animation: introFade 0.9s var(--sc-ease-out) both 0.7s; }
+.dive-enter .rig { animation: rigIn 1.4s cubic-bezier(0.2, 0.9, 0.2, 1) both 0.35s; }
+@keyframes introUp { from { transform: translateY(108%); } }
+@keyframes introFade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes rigIn { from { opacity: 0; translate: 0 22vh; } }
+
+/* ------------------------------------------------------------------ rig -- */
+.rig {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  perspective: 2400px; perspective-origin: 50% 24%;
+  --lw: 100vw; --lh: 100vh;
+}
+.rig:not(.is-landed) .lap__screen * { pointer-events: none !important; }
+.lap { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; will-change: transform; }
+
+/* the screen: a real viewport, wearing the hero's own palette so it is indigo
+   even while the room around it is still saffron */
+.lap__screen {
+  position: absolute; inset: 0; overflow: hidden;
+  --g: #0f1430; --a: #ffb547; --ai: #0f1430; --ink: #f3efe6; --soft: #b5b2c4;
+  --sc-canvas: var(--g);
+  --sc-surface: color-mix(in oklab, var(--ink) 6%, var(--g));
+  --sc-ink: var(--ink); --sc-ink-soft: var(--soft);
+  --sc-accent: var(--a); --sc-accent-ink: var(--ai);
+  --sc-hairline: color-mix(in oklab, var(--ink) 12%, transparent);
+  --sc-hairline-strong: color-mix(in oklab, var(--ink) 24%, transparent);
+  background: var(--g); color: var(--ink);
+}
+/* the same lit-room glow the stage paints, so landing is not a seam */
+.lap__screen::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(40rem 32rem at 72% 52%, color-mix(in oklab, var(--ink) 7%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 72% 52%, color-mix(in oklab, var(--a) 6%, transparent), transparent 70%),
+    radial-gradient(60rem 40rem at 8% 112%, color-mix(in oklab, var(--ink) 5%, transparent), transparent 70%);
+}
+.is-landed .lap__screen { background: transparent; overflow: visible; }
+.is-landed .lap__screen::before { display: none; }
+
+/* glass: a sheen that slides across as the camera approaches */
+.lap__glare {
+  position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.13) 44%, rgb(255 255 255 / 0.03) 52%, transparent 64%);
+  background-size: 260% 100%; background-position: 90% 0;
+}
+.is-landed .lap__glare, .is-landed .lap__lid, .is-landed .lap__deck, .is-landed .lap__notch { display: none; }
+
+/* lid: graphite bezel with a machined rim */
+.lap__lid {
+  position: absolute;
+  left: calc(var(--lw) * -0.024); right: calc(var(--lw) * -0.024);
+  top: calc(var(--lw) * -0.024); bottom: calc(var(--lw) * -0.05);
+  border-radius: calc(var(--lw) * 0.028) calc(var(--lw) * 0.028) calc(var(--lw) * 0.01) calc(var(--lw) * 0.01);
+  background: linear-gradient(180deg, #17171c, #0b0b0e 60%, #141418);
+  box-shadow:
+    0 0 0 calc(var(--lw) * 0.0028) #74757e,
+    0 0 0 calc(var(--lw) * 0.0048) #26272c,
+    0 calc(var(--lw) * 0.05) calc(var(--lw) * 0.09) rgb(60 25 0 / 0.38);
+}
+/* the chin's hinge line */
+.lap__lid::after {
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: calc(var(--lw) * 0.006);
+  border-radius: 999px 999px 0 0; background: linear-gradient(#2a2b31, #1a1b20);
+}
+.lap__notch {
+  position: absolute; left: 50%; top: -1px; width: calc(var(--lw) * 0.085); height: calc(var(--lw) * 0.017);
+  margin-left: calc(var(--lw) * -0.0425); background: #08080a;
+  border-radius: 0 0 calc(var(--lw) * 0.008) calc(var(--lw) * 0.008);
+}
+.lap__notch::after {
+  content: ""; position: absolute; left: 50%; top: 32%; width: calc(var(--lw) * 0.004); aspect-ratio: 1; margin-left: calc(var(--lw) * -0.002);
+  border-radius: 50%; background: radial-gradient(#2a3a6a, #0d1020);
+}
+
+/* deck: hinged to the bottom of the lid and opened to about 110 degrees */
+.lap__deck {
+  position: absolute; left: calc(var(--lw) * -0.024); right: calc(var(--lw) * -0.024);
+  top: calc(100% + var(--lw) * 0.05); height: calc(var(--lw) * 0.68);
+  transform-origin: 50% 0; transform: rotateX(72deg);
+  border-radius: 0 0 calc(var(--lw) * 0.03) calc(var(--lw) * 0.03);
+  background: linear-gradient(180deg, #26272c, #3b3c43 22%, #35363d 80%, #2c2d33);
+  box-shadow:
+    inset 0 calc(var(--lw) * 0.004) 0 #5b5c64,
+    0 0 calc(var(--lw) * 0.07) calc(var(--lw) * 0.01) rgb(70 30 0 / 0.4);
+}
+.lap__keys {
+  position: absolute; left: 7%; right: 7%; top: 8%; height: 47%;
+  border-radius: calc(var(--lw) * 0.006);
+  background-color: #141518;
+  background-image:
+    linear-gradient(90deg, #2d2e34 calc(var(--lw) * 0.003), transparent 0),
+    linear-gradient(0deg, #2d2e34 calc(var(--lw) * 0.004), transparent 0);
+  background-size: calc(100% / 14) calc(100% / 6);
+  box-shadow: inset 0 0 0 calc(var(--lw) * 0.003) #24252a;
+}
+.lap__pad {
+  position: absolute; left: 31%; right: 31%; top: 62%; height: 30%;
+  border-radius: calc(var(--lw) * 0.01);
+  background: linear-gradient(#34353b, #2f3036);
+  box-shadow: inset 0 0 0 calc(var(--lw) * 0.0025) #4a4b52;
+}
+
+/* ------------------------------------------- phone: the device is a phone */
+.rig--phone .lap__deck { display: none; }
+.rig--phone .lap__lid {
+  left: calc(var(--lw) * -0.045); right: calc(var(--lw) * -0.045);
+  top: calc(var(--lw) * -0.045); bottom: calc(var(--lw) * -0.045);
+  border-radius: calc(var(--lw) * 0.17);
+  background: #0a0a0c;
+  box-shadow:
+    0 0 0 calc(var(--lw) * 0.009) #686973,
+    0 0 0 calc(var(--lw) * 0.014) #1d1e23,
+    0 calc(var(--lw) * 0.1) calc(var(--lw) * 0.18) rgb(60 25 0 / 0.42);
+}
+.rig--phone .lap__lid::after { display: none; }
+.rig--phone .lap__notch {
+  top: calc(var(--lw) * 0.03); width: calc(var(--lw) * 0.3); height: calc(var(--lw) * 0.085);
+  margin-left: calc(var(--lw) * -0.15); border-radius: 999px;
+}
+.rig--phone .lap__notch::after { left: 78%; top: 50%; width: calc(var(--lw) * 0.03); margin: calc(var(--lw) * -0.015) 0 0; }
+
+/* ------------------------------------------------------------- who --- */
+.who { z-index: 5; }
+.who__ask {
+  position: absolute; left: var(--sc-gutter); right: var(--sc-gutter); top: 24%; margin: 0; text-align: center;
+  font: italic 500 clamp(1.6rem, 1rem + 1.7vw, 2.8rem)/1.1 var(--font-voice); color: var(--soft);
+  opacity: 0; will-change: transform, opacity;
+}
+.who__word {
+  position: absolute; left: 0; right: 0; top: 58%; translate: 0 -50%; margin: 0;
+  display: flex; justify-content: center;
+  font: 760 clamp(7rem, 31vw, 34rem)/0.8 var(--sc-font-display);
+  font-variation-settings: "wdth" 78; letter-spacing: -0.015em;
+}
+.who__c { position: relative; display: inline-block; opacity: 0; will-change: transform, opacity; }
+.who__o { color: transparent; -webkit-text-stroke: max(1.5px, 0.005em) color-mix(in oklab, var(--ink) 50%, transparent); }
+.who__f { position: absolute; left: 0; top: 0; color: var(--a); clip-path: inset(100% 0 0 0); }
+
+/* ------------------------------------------------------------ trio --- */
+.trio { z-index: 4; }
+.trio__stack {
+  position: absolute; left: var(--sc-gutter); right: var(--sc-gutter); top: 47%; translate: 0 -50%;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  opacity: 0; will-change: transform, opacity, filter;
+}
+.trio__slot {
+  display: grid; width: 100%; height: 1.06em; overflow: clip;
+  font: 760 clamp(4rem, 12.5vw, 14.5rem)/1 var(--sc-font-display);
+  font-variation-settings: "wdth" 80; letter-spacing: -0.045em; color: var(--a);
+}
+.trio__w { grid-area: 1 / 1; margin: 0; white-space: nowrap; will-change: transform; }
+.trio__w i {
+  font: italic 500 0.34em/1 var(--font-voice); letter-spacing: -0.01em; color: var(--soft);
+  vertical-align: 0.95em; margin-right: 0.12em;
+}
+.trio__by, .trio__cap { display: grid; justify-items: center; }
+.trio__by > p, .trio__cap > p { grid-area: 1 / 1; margin: 0; will-change: transform, opacity; }
+.trio__by { margin-top: 0.4rem; font: italic 500 clamp(1.6rem, 1rem + 1.8vw, 2.9rem)/1.1 var(--font-voice); color: var(--ink); }
+.trio__cap { margin-top: 1.4rem; max-width: 44ch; font-size: 17px; line-height: 1.55; color: var(--soft); }
+.trio__cap b { color: var(--ink); }
+
+/* the route underneath: one stop lights per word */
+.trio__line {
+  --p: 0; position: absolute; left: 50%; bottom: 13vh; width: min(46rem, calc(100% - 2 * var(--sc-gutter))); translate: -50% 0;
+  list-style: none; margin: 0; padding: 22px 0 0; display: flex; justify-content: space-between;
+  opacity: 0; will-change: opacity, transform;
+}
+.trio__line::before, .trio__line::after {
+  content: ""; position: absolute; left: 5px; right: 5px; top: 4px; height: 2px; border-radius: 2px;
+}
+.trio__line::before { background: var(--sc-hairline-strong); }
+.trio__line::after { background: var(--a); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+.trio__line li {
+  --on: 0; position: relative; flex: 1; font: 500 13px/1.4 var(--sc-font-mono); letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--soft) calc(45% + var(--on) * 55%), transparent);
+}
+.trio__line li:nth-child(2) { text-align: center; }
+.trio__line li:last-child { text-align: right; }
+.trio__line li b { display: block; color: color-mix(in oklab, var(--a) calc(35% + var(--on) * 65%), var(--soft)); font-weight: 600; }
+.trio__line li::before {
+  content: ""; position: absolute; top: -22px; width: 10px; height: 10px; border-radius: 50%; z-index: 1;
+  background: var(--g); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--a) calc(var(--on) * 100%), var(--sc-hairline-strong));
+  scale: calc(1 + var(--on) * 0.3);
+}
+.trio__line li:first-child::before { left: 0; }
+.trio__line li:nth-child(2)::before { left: 50%; margin-left: -5px; }
+.trio__line li:last-child::before { right: 0; }
+.trio__end {
+  position: absolute; left: var(--sc-gutter); right: var(--sc-gutter); top: 50%; translate: 0 -50%; margin: 0 auto; max-width: 18ch;
+  text-align: center; text-wrap: balance;
+  font: italic 500 clamp(2.1rem, 1rem + 3vw, 4.4rem)/1.04 var(--font-voice); letter-spacing: -0.01em; color: var(--ink);
+  opacity: 0; will-change: transform, opacity;
+}
+
+@media (max-width: 760px) {
+  .trio__stack { top: 44%; }
+  .trio__slot { font-size: 20vw; }
+  .trio__cap { font-size: 14.5px; margin-top: 1rem; }
+  .trio__line { bottom: 96px; }
+  .trio__line li { font-size: 10.5px; white-space: nowrap; }
+  .intro__kick { font-size: 10.5px; }
+  .intro__name { font-size: 18.5vw; }
+  .intro__hint, .intro__geo { font-size: 11px; bottom: 3vh; }
+  .intro__geo { display: none; }
+  .who__ask { top: calc(var(--bar-h) + 9vh); }
+  .who__word { font-size: 47vw; top: 46%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { z-index: 6; }
+  .dive-enter .intro__wi, .dive-enter .rig, .dive-enter .intro__kick, .dive-enter .intro__hint, .dive-enter .intro__geo { animation: none; }
+  .intro__mouse::after { animation: none; }
+}
