@@ -389,6 +389,7 @@
     var key = cur.id;
     if (key === dockKey) return;
     dockKey = key;
+    document.dispatchEvent(new CustomEvent('sai:chapter', { detail: { id: cur.id, label: cur.el.getAttribute('data-label') } }));
     var pi = PROJ.indexOf(cur);
     dockN.textContent = pi >= 0 ? 'Project ' + (pi + 1) + ' of ' + PROJ.length : '';
     dockT.textContent = START[cur.kind] ? 'Start' : cur.el.getAttribute('data-label');

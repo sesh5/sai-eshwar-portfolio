@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own scripts run, and their fetch requests can only go to the hosts listed. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://gateway.umami.is https://yxmcllgodbovhumujfkf.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sai Eshwar · Product, Data and Business Analyst internships · Singapore</title>
 <meta name="description" content="Sai Eshwar, NUS MSc student in Singapore. Open to credit-bearing Product Management, Data Analyst and Business Analyst internships from December 2026 to December 2027.">
@@ -546,6 +548,7 @@
       <footer class="foot">
         <span>&copy; 2026 Sai Eshwar &middot; Singapore</span>
         <span>Hand-built. Every illustration is drawn live in your browser; the numbers are real unless marked illustrative.</span>
+        <span>Visit stats by Umami: the site and link label you came from, what you view and click, your device, language and approximate location. Umami sets no cookies. Terminal questions go to an AI service, not to Umami.</span>
       </footer>
     </div>
   </section>
@@ -583,6 +586,8 @@
   </div>
 </div>
 
+<script src="analytics.js"></script>
+<script src="umami-tracker.js"></script>
 <script src="scrollcraft.js"></script>
 <script src="scenes.js"></script>
 <script src="dive.js"></script>

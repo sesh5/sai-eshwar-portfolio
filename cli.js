@@ -48,6 +48,7 @@
 
   function open(){
     overlay.classList.add('open');
+    document.dispatchEvent(new Event('sai:terminal-open'));
     document.body.style.overflow='hidden';
     if(!booted){ boot(); booted=true; }
     setTimeout(()=>input.focus(),40);
